@@ -15,9 +15,29 @@ export default {
     map: 'https://maps.app.goo.gl/kBxr4ChZmVJtroEg8',
   },
 
-  // Seconds each chapter plays: Trichy → Chennai (names) → The Savera (save the date).
-  // After the last one the invite stays on the Save the Date screen.
-  chapters: [4, 4.5, 5],
+  // The wedding (muhurtham) the next morning, shown on the last page
+  wedding: {
+    title: 'Wedding',
+    titleTa: 'திருமணம்',
+    date: '2027-01-20',
+    time: '9:00 AM onwards',
+    venue: 'Arulmigu Ashtalakshmi Temple',
+    area: 'Besant Nagar, Chennai',
+    // PLACEHOLDER: a Maps search. Replace with the exact Google Maps link if you have one.
+    map: 'https://www.google.com/maps/search/?api=1&query=Arulmigu+Ashtalakshmi+Temple+Besant+Nagar+Chennai',
+  },
+
+  // Seconds each chapter plays. Trichy and Chennai (the names) are in every invite; then the
+  // events this link is for. The invite stays on the last chapter at the end.
+  chapters: { trichy: 4, chennai: 4.5, reception: 4.5, wedding: 5 },
+
+  // One link per guest list: https://<site>/?invite=<name>. No ?invite= means `defaultInvite`.
+  invites: {
+    all: ['reception', 'wedding'],
+    reception: ['reception'],
+    wedding: ['wedding'],
+  },
+  defaultInvite: 'all',
 
   musicVolume: 0.85,
 };

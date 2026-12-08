@@ -3,7 +3,7 @@
     bike-couple-ride.mp4        green-screen riding video -> ride.mp4 (colour | alpha side by side) + ride-poster.webp
     bike-couple-parked(.png)    green-screen parked still -> parked.webp (lined up with the bike in the video)
     bike-couple.png             green-screen riding still -> ride-still.webp (shown if there's no WebGL)
-    source/landmarks/*          Trichy / temple / Savera art -> transparent webp
+    background-panorama.png     the long Trichy -> Chennai -> Savera painting -> panorama.webp (+ extra sky)
     Mental Manadhil.mp3         the song -> music.mp3 (0:02-0:35, loops smoothly)
 
 Run it again after replacing any of those files:
@@ -29,6 +29,13 @@ RIDE = ROOT / 'bike-couple-ride.mp4'
 PARKED = next((p for p in [ROOT / 'bike-couple-parked.png', ROOT / 'bike-couple-parked'] if p.exists()), None)
 STILL = ROOT / 'bike-couple.png'
 SONG = ROOT / 'Mental Manadhil.mp3'
+PANO = next((p for p in [ROOT / f'background-panorama{n}.png' for n in ('3', '2', '')] if p.exists()), ROOT / 'background-panorama.png')
+# Where the landmarks stand, as fractions of the panorama's width: Rockfort, coastal temple,
+# The Savera, Ashtalakshmi Temple. Update these if the panorama is replaced.
+PANO_POINTS = (0.08, 0.385, 0.633, 0.9025)
+PANO_EXTEND = 0.1                # extra beach added to the right end (x the width), so the camera can centre the last temple
+PANO_SEA = 0.03                  # how much of the right edge is open sea/sand (only this part is repeated)
+PANO_SKY = 0.36                  # extra sky added on top (x the picture's height): keeps the hotel below the road sign
 SONG_START, SONG_END = 2.0, 35.0
 
 # The Kling video jumps (zooms out) at frame 73: before it the bike is 1/0.85 bigger. Frames before
@@ -170,32 +177,41 @@ def lined_up(path, reference):
 
 
 def landmarks():
-    """Sketches become ink on transparent; colour washes keep colour only where the picture is
-    darker than the paper, so they tint the sky instead of covering it."""
-    def ink(name, out, strength=1.35, tint=(52, 50, 46)):
-        g = np.asarray(Image.open(LANDMARKS / name).convert('L'), np.float32) / 255
-        a = np.clip((1 - g) * strength, 0, 1)
-        if name.startswith('savera'):  # already transparent: keep its own alpha
-            a = np.asarray(Image.open(LANDMARKS / name).convert('RGBA'))[..., 3] / 255
-        img = np.zeros(g.shape + (4,), np.uint8)
-        img[..., :3] = tint
-        img[..., 3] = (a * 255).astype(np.uint8)
-        Image.fromarray(img, 'RGBA').save(OUT / out, quality=90, method=6)
-
-    def wash(name, out, lift=0.82):
-        im = Image.open(LANDMARKS / name).convert('RGBA')
-        arr = np.asarray(im).astype(np.float32)
-        lum = arr[..., :3].mean(-1) / 255
-        a = np.clip((lift - lum) / 0.35, 0, 1) * (arr[..., 3] / 255)
-        arr[..., 3] = a * 255
-        Image.fromarray(arr.astype(np.uint8), 'RGBA').save(OUT / out, quality=86, method=6)
-
-    ink('trichy-sketch.webp', 'trichy-sketch.webp')
-    wash('trichy-colour.webp', 'trichy-colour.webp')
-    ink('savera-sketch.webp', 'savera-sketch.webp')
-    Image.open(LANDMARKS / 'savera-colour.webp').save(OUT / 'savera-colour.webp', quality=86, method=6)
-    Image.open(LANDMARKS / 'chennai-temple.webp').save(OUT / 'chennai-temple.webp', quality=88, method=6)
+    """Only the paper grain is still used; the landmarks now come from the one panorama."""
     Image.open(LANDMARKS / 'paper.webp').save(OUT / 'paper.webp', quality=82)
+
+
+def panorama():
+    """The one long background: extend the sky upwards (soft, matching the painting's own top
+    colours column by column) so the landmarks sit lower on screen, then save it for the web."""
+    if not PANO.exists():
+        return None
+    img = np.asarray(Image.open(PANO).convert('RGB'), np.float32)
+    h, w0, _ = img.shape
+    # widen the right end: tile its last strip (open sea, sand, grass), mirrored back and forth so
+    # every join matches, until the beach is PANO_EXTEND of the width longer
+    ext = round(w0 * PANO_EXTEND)
+    if ext:
+        base = img[:, w0 - round(w0 * PANO_SEA):]
+        tiles, flip = [], True
+        while sum(t.shape[1] for t in tiles) < ext:
+            tiles.append(base[:, ::-1] if flip else base)
+            flip = not flip
+        img = np.concatenate([img, *tiles], 1)[:, :w0 + ext]
+    h, w, _ = img.shape
+    pad = round(h * PANO_SKY)
+    top = ndimage.gaussian_filter1d(img[:16].mean(0), 40, axis=0)      # per-column sky colour
+    lighter = top * 0.86 + 255 * 0.14
+    k = np.linspace(1, 0, pad)[:, None, None] ** 1.4                  # 1 at the very top
+    sky = lighter * k + top * (1 - k)
+    sky += np.random.default_rng(3).normal(0, 1.2, sky.shape)         # no banding
+    out = np.concatenate([sky, img], 0)
+    blend = 28                                                         # soften the join
+    for i in range(blend):
+        a = i / blend
+        out[pad + i] = out[pad + i] * a + top * (1 - a)
+    Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(OUT / 'panorama.webp', quality=88, method=6)
+    return {'size': [w, h + pad], 'points': [round(p * w0 / w, 4) for p in PANO_POINTS], 'sky': round(pad / (h + pad), 4)}
 
 
 def music():
@@ -219,6 +235,9 @@ def main():
         if STILL.exists():
             lined_up(STILL, info['reference']).save(OUT / 'ride-still.webp', quality=88, method=6)
     landmarks()
+    pano = panorama()
+    if pano:
+        manifest['panorama'] = pano
     music()
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     print(json.dumps(manifest))
