@@ -19,6 +19,9 @@ story at 9 s, and `/?play` skips the opening screen.
 
 ## Links to share
 
+Live at **https://gopikawedsharish.justfilms.co.in/**
+
+
 | Guests | Link | What they see |
 |---|---|---|
 | Everyone | `/` or `/?invite=all` | Trichy → Chennai → The Savera (reception, Save the Date + countdown) → Ashtalakshmi Temple (wedding) · ~18 s |
