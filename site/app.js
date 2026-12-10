@@ -1,5 +1,6 @@
 import config from './config.js';
 import { createAlphaVideo } from './alpha-video.js';
+import { logGuest, cleanName, validName } from './guest-log.js';
 
 const app = document.getElementById('app');
 const music = document.getElementById('music');
@@ -226,6 +227,7 @@ app.innerHTML = `
   </div>
 
   <section class="copy c1" aria-label="Wedding invitation">
+    <p class="c1__dear"></p>
     <p class="c1__ta" lang="ta">திருமண அழைப்பிதழ்</p>
     <div class="mono">${RING}<span class="mono__text">${bride.name[0]}<i>♥</i>${groom.name[0]}</span></div>
     <p class="c1__line">Two hearts · one journey</p>
@@ -287,7 +289,15 @@ app.innerHTML = `
         ${HAS.wedding ? `<p><span>${wedding.title}</span><b>${DAYS[wday.getDay()].slice(0, 3)}, ${wday.getDate()} ${MONTHS[wday.getMonth()]}</b></p>` : ''}
       </div>
       <p class="gate__city">${wday.getFullYear()} · ${bride.home}</p>
-      <button type="button" class="gate__open"><span>Tap to open</span></button>
+      <form class="gate__form" novalidate>
+        <label class="gate__field">
+          <span class="gate__label">Your name</span>
+          <input name="guest" autocomplete="name" maxlength="80" enterkeyhint="go" placeholder="Type your name" required>
+        </label>
+        <input class="gate__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="gate__error" role="alert"></p>
+        <button type="submit" class="gate__open"><span>Tap to open</span></button>
+      </form>
       <p class="gate__hint">♫ best with sound on</p>
     </div>
     ${LAMP_SVG.replace('class="gate__lamp"', 'class="gate__lamp gate__lamp--l"')}
@@ -454,6 +464,7 @@ const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.out', duratio
 const show = (sel, at, from = { autoAlpha: 0, y: 14 }, opts = {}) => tl.fromTo(sel, from, { autoAlpha: 1, y: 0, x: 0, scale: 1, ...opts }, at);
 const hide = (sel, at) => tl.to(sel, { autoAlpha: 0, y: -18, duration: 0.45, ease: 'power2.in' }, at);
 // chapter 1 · Trichy
+show('.c1__dear', 0.15);
 show('.c1__ta', 0.25);
 show('.mono', 0.45, { autoAlpha: 0, scale: 0.7 }, { ease: 'back.out(1.8)', duration: 0.9 });
 tl.fromTo('.mono__ring circle', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut' }, 0.4);
@@ -721,8 +732,29 @@ addEventListener('keydown', (ev) => {
 });
 
 // ---------- opening ----------
+function loadName() { try { return localStorage.getItem('guest-name') || ''; } catch { return ''; } }
+function saveName(n) { try { localStorage.setItem('guest-name', n); } catch {} }
+const form = el.gate.querySelector('.gate__form');
+const nameInput = form.elements.guest;
+nameInput.value = loadName();
+nameInput.addEventListener('input', () => form.classList.remove('is-invalid'));
+
 function open() {
   if (started) return;
+  const name = cleanName(nameInput.value);
+  if (!validName(name)) {
+    form.classList.remove('is-invalid');
+    void form.offsetWidth;                       // replay the shake
+    form.classList.add('is-invalid');
+    form.querySelector('.gate__error').textContent = 'Please enter your name to open the invite';
+    nameInput.focus();
+    return;
+  }
+  saveName(name);
+  nameInput.blur();
+  logGuest({ name, invite: inviteName, website: form.elements.website.value }, config.guestLog?.endpoint);
+  const first = name.split(' ')[0];
+  $('.c1__dear').textContent = `Dear ${first},`;
   music.volume = config.musicVolume;
   music.play().then(() => setSound(true)).catch(() => setSound(false));
   el.video.play().catch(() => {});
@@ -731,7 +763,7 @@ function open() {
   el.gate.classList.add('is-leaving');   // the cover fades away, revealing the ride
   setTimeout(() => el.gate.remove(), 1000);
 }
-el.gate.querySelector('.gate__open').addEventListener('click', open);
+form.addEventListener('submit', (ev) => { ev.preventDefault(); open(); });
 
 function setSound(on) {
   el.sound.classList.toggle('is-off', !on);

@@ -28,6 +28,13 @@ story at 9 s, and `/?play` skips the opening screen.
 The cover's dates, the progress bars and the final **Directions** button follow the link. A link with an
 unknown `?invite=` falls back to the full invite. Lists live under `invites` in `site/config.js`.
 
+## Guest names
+
+Guests type their name on the cover to open the invite. The first screen then greets them
+("Dear Priya,"), and the name is recorded in a Google Sheet (downloadable as Excel). Setup:
+**[GUEST-SHEET.md](GUEST-SHEET.md)**. The sheet's web-app URL goes in `guestLog.endpoint` in
+`site/config.js`.
+
 ## Changing content
 
 Names, the reception (date, **time for the countdown**, venue, map link), the wedding (date, time, venue,

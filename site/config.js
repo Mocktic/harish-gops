@@ -39,5 +39,9 @@ export default {
   },
   defaultInvite: 'all',
 
+  // Google Apps Script web-app URL that records the name typed on the cover (see GUEST-SHEET.md).
+  // Empty = not connected yet: names are only kept in the guest's own browser.
+  guestLog: { endpoint: 'https://script.google.com/macros/s/AKfycbykflfK1V-MibASYRmjOhylDRm0t_da0_mRtm1cGAP6ym1J2K-bG_LpxERykuEXCGr-/exec' },
+
   musicVolume: 0.85,
 };

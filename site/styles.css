@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pin__ta { font-size: min(3.3cqw, 1.7cqh); color: var(--ink); }
 .pin__who { font-family: "Cinzel", serif; font-size: min(2.3cqw, 1.2cqh); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
 .pin > span { text-shadow: 0 0 8px rgba(255,248,236,.95), 0 0 2px rgba(255,248,236,.95); }
-.pin--trichy { top: 48%; }
+.pin--trichy { top: 56%; }
 .pin--chennai { top: 52%; }
 
 /* roadside strip (mid layer), then the road */
@@ -199,6 +199,36 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .wcard__venue span { font-style: italic; font-size: min(3.9cqw, 2cqh); color: #f1dcc0; }
 .sign__tab { text-decoration: none; }
 
+/* name field on the cover */
+.gate__form { margin-top: 1.4cqh; display: grid; justify-items: center; width: min(60cqw, 34cqh); }
+.gate__field { display: grid; width: 100%; gap: .5cqh; }
+.gate__label { font-family: "Cinzel", serif; font-weight: 700; font-size: min(2.8cqw, 1.45cqh); letter-spacing: .3em; text-transform: uppercase; color: #e9c46a; }
+.gate__field input {
+  width: 100%; height: clamp(40px, 11cqw, 48px); padding: 0 4cqw; border-radius: 999px; border: 0; outline: none; text-align: center;
+  font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: max(16px, min(5cqw, 2.5cqh)); color: #fff4dc;
+  background: rgba(40, 4, 12, .45); box-shadow: inset 0 0 0 1.5px rgba(233, 196, 106, .8), inset 0 2px 8px rgba(0, 0, 0, .35);
+  transition: box-shadow .2s var(--ease-out);
+  -webkit-user-select: text; user-select: text;
+}
+.gate__field input::placeholder { color: rgba(241, 220, 192, .5); font-style: italic; font-weight: 500; }
+.gate__field input:focus { box-shadow: inset 0 0 0 2px #f3d27a, inset 0 2px 8px rgba(0, 0, 0, .35), 0 0 0 4px rgba(233, 196, 106, .18); }
+.gate__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.gate__error { display: none; margin-top: .5cqh; font-style: italic; font-size: min(3.4cqw, 1.7cqh); color: #ffd1a8; }
+.gate__form.is-invalid .gate__error { display: block; }
+.gate__form.is-invalid .gate__field input { box-shadow: inset 0 0 0 2px #ff9f7a, inset 0 2px 8px rgba(0, 0, 0, .35); animation: shake .4s ease; }
+@keyframes shake { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+.gate__form .gate__open { margin-top: 1.2cqh; }
+.c1__dear { font-style: italic; font-size: min(5cqw, 2.6cqh); color: var(--ink); margin-bottom: .2cqh; text-shadow: 0 0 10px rgba(255, 250, 240, .9); }
+
+@container (min-aspect-ratio: 11/20) {
+  .gate__lead { display: none; }
+  .gate__medal { width: min(70cqw, 31cqh); margin-top: .4cqh; }
+  .gate__names span { font-size: min(13cqw, 6cqh); }
+  .gate__form { margin-top: 1cqh; }
+  .gate__open { padding: 1.2cqh 10cqw; }
+  .gate__hint { margin-top: .8cqh; }
+}
+
 /* ============ Garland & story UI ============ */
 .garland { position: absolute; top: 0; left: 0; width: 100%; height: 20cqh; z-index: 7; pointer-events: none; overflow: visible; }
 .garland .strand { opacity: var(--strands, 1); }
@@ -261,17 +291,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .gate__inner > .wcard__kalasam { width: min(11cqw, 5.4cqh); filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
 .gate__ta { margin-top: .4cqh; font-family: "Noto Serif Tamil", serif; font-size: min(5cqw, 2.5cqh); font-weight: 700; color: #f3d27a; letter-spacing: .02em; }
 .gate__lead { margin-top: 1.2cqh; font-style: italic; font-size: min(4.2cqw, 2.15cqh); color: #f1dcc0; }
-.gate__medal { position: relative; margin: 1.2cqh 0 .6cqh; width: min(84cqw, 42cqh); aspect-ratio: 1; display: grid; place-items: center; }
+.gate__medal { position: relative; margin: .8cqh 0 .2cqh; width: min(80cqw, 36cqh); aspect-ratio: 1; display: grid; place-items: center; }
 .gate__medal::before { content: ""; position: absolute; inset: 17%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 140, .18), rgba(255, 214, 140, .05) 60%, transparent 71%); box-shadow: 0 0 0 1px rgba(233, 196, 106, .55), 0 0 0 5px rgba(74, 10, 24, .5), 0 0 0 6px rgba(233, 196, 106, .3); }
 .gate__kolam { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; -webkit-mask-image: radial-gradient(circle, transparent 34%, #000 52%); mask-image: radial-gradient(circle, transparent 34%, #000 52%); animation: spin 90s linear infinite; pointer-events: none; }
 @keyframes spin { to { rotate: 360deg; } }
 .gate__names { position: relative; display: grid; justify-items: center; line-height: .92; font-family: "Pinyon Script", cursive; color: #fff4dc; text-shadow: 0 2px 14px rgba(0, 0, 0, .45); }
-.gate__names span { font-size: min(16cqw, 7.8cqh); }
+.gate__names span { font-size: min(15cqw, 6.9cqh); }
 .gate__names span:first-child { translate: -3cqw 0; }
 .gate__names span:last-child { translate: 3cqw 0; }
 .gate__names i { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: min(7.5cqw, 3.7cqh); color: #e9c46a; margin: .2cqh 0; }
 .gate__sub { font-family: "Cinzel", serif; font-weight: 700; font-size: min(3.3cqw, 1.7cqh); letter-spacing: .3em; text-transform: uppercase; color: #e9c46a; }
-.gate__rule { margin: 1.2cqh 0 1cqh; width: 58%; display: flex; align-items: center; gap: 2cqw; }
+.gate__rule { margin: .9cqh 0 .8cqh; width: 58%; display: flex; align-items: center; gap: 2cqw; }
 .gate__rule i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(233, 196, 106, .9), transparent); }
 .gate__dates { display: grid; grid-template-columns: 1fr 1fr; width: min(78cqw, 40cqh); }
 .gate__dates p { display: grid; gap: .3cqh; }
